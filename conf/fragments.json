@@ -1,0 +1,47 @@
+{
+  "output": "build/ssh_config",
+  "fragments": [
+    {
+      "name": "defaults",
+      "order": 10,
+      "enabled": true,
+      "lines": [
+        "Host *",
+        "    ServerAliveInterval 60",
+        "    AddKeysToAgent yes"
+      ]
+    },
+    {
+      "name": "resolver",
+      "order": 20,
+      "enabled": true,
+      "lines": [
+        "Host *",
+        "    CanonicalizeHostname yes",
+        "    CanonicalDomains internal.test"
+      ]
+    },
+    {
+      "name": "db-hosts",
+      "order": 30,
+      "enabled": true,
+      "lines": [
+        "Host db1",
+        "    HostName db1.internal.test",
+        "    User deploy",
+        "Host db2",
+        "    HostName db2.internal.test",
+        "    User deploy"
+      ]
+    },
+    {
+      "name": "legacy-hosts",
+      "order": 40,
+      "enabled": false,
+      "lines": [
+        "Host old1",
+        "    HostName old1.internal.test"
+      ]
+    }
+  ]
+}
