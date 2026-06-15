@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# Build an ssh_config file from ordered host fragments.
+set -euo pipefail
+
+here="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=../lib/merge.sh
+. "$here/../lib/merge.sh"
+
+usage() {
+  cat <<'EOF'
+usage: ssh-config-build [options]
+
+  -c, --config PATH   fragment config (default: conf/fragments.json)
+  -o, --output PATH   rendered file (default: output from the config)
+  -l, --list          print fragments in order and exit
+      --check         validate the config and exit
+  -h, --help          show this message and exit
+EOF
+}
+
+config="$here/../conf/fragments.json"
+output=""
+mode="render"
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    -c|--config)
+      [ "$#" -ge 2 ] || scb_die "missing value for $1" 2
+      config="$2"
+      shift 2
+      ;;
+    -o|--output)
+      [ "$#" -ge 2 ] || scb_die "missing value for $1" 2
+      output="$2"
+      shift 2
+      ;;
+    -l|--list)
+      mode="list"
+      shift
+      ;;
+    --check)
+      mode="check"
+      shift
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      scb_die "unknown option: $1" 2
+      ;;
+  esac
+done
+
+scb_require_tool python3
+scb_require_file "$config"
+
+case "$mode" in
+  list)
+    scb_list "$config"
+    ;;
+  check)
+    scb_check "$config"
+    printf 'ok: %s\n' "$config"
+    ;;
+  render)
+    if [ -z "$output" ]; then
+      output="$(scb_config_output "$config")"
+    fi
+    [ -n "$output" ] || scb_die "no output path given" 2
+    scb_check "$config"
+    scb_render "$config" "$output"
+    printf 'wrote %s\n' "$output"
+    ;;
+esac
